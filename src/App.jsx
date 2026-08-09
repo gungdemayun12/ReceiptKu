@@ -68,7 +68,7 @@ function App() {
     customerAddress: '',
     customerPhone: '',
     note: '',
-    ticketNumber: 'B-012',
+      ticketNumber: '',
     socialMedia: '',
     wifiPassword: '',
     loyaltyPoints: '+10 Pts',
@@ -288,7 +288,7 @@ function App() {
       customerAddress: '',
       customerPhone: '',
       note: '',
-      ticketNumber: 'B-012',
+    ticketNumber: '',
       socialMedia: '',
       wifiPassword: '',
       loyaltyPoints: '+10 Pts',
@@ -520,11 +520,6 @@ function App() {
       h += `<div style="text-align:center;margin:2px 0 2px;">${qrSVG}</div>`
     }
 
-    // Ticket Number
-    if (header.ticketNumber) {
-      h += `<div style="text-align:center;margin:2px 0;padding:6px;border:2px dashed ${color};border-radius:4px;font-size:${fs*1.6}px;font-weight:bold;letter-spacing:3px;">${header.ticketNumber}</div>`
-    }
-
     // Note
     if (header.note) {
       h += `<div style="text-align:center;font-size:${fs*0.9}px;font-style:italic;color:#555;margin:4px 0;">${header.note.replace(/\n/g, '<br>')}</div>`
@@ -667,14 +662,6 @@ function App() {
 
     if (settings.showQRCode && settings.qrCodeData) {
       p.push(...enc.encode('\nQR: ' + settings.qrCodeData + '\n'))
-    }
-
-    if (header.ticketNumber) {
-      p.push(0x1B, 0x61, 0x01) // Center align
-      p.push(...enc.encode('\n--- TICKET ---\n'))
-      p.push(0x1D, 0x21, 0x11) // Double size
-      p.push(...enc.encode(header.ticketNumber + '\n'))
-      p.push(0x1D, 0x21, 0x00) // Normal size
     }
 
     if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3 || header.footerLine4 || header.footerLine5) {
@@ -1047,11 +1034,16 @@ function App() {
                    <label>Footer Baris 5 (opsional)</label>
                    <input value={header.footerLine5 || ''} onChange={e => setHeader({...header, footerLine5: e.target.value})} placeholder="Contoh: www.tokokita.com" />
                  </div>
-                 <div className="fg full">
-                   <label>Catatan / Note (tampil miring)</label>
-                   <textarea rows="2" value={header.note} onChange={e => setHeader({...header, note: e.target.value})} placeholder="Catatan tambahan (opsional)" />
-                 </div>
-               </div>
+                  <div className="fg full">
+                    <label>Catatan / Note (tampil miring)</label>
+                    <textarea rows="2" value={header.note} onChange={e => setHeader({...header, note: e.target.value})} placeholder="Catatan tambahan (opsional)" />
+                  </div>
+                  <div className="fg full">
+                    <label>Teks Terima Kasih</label>
+                    <input value={settings.thankYouText} onChange={e => setSettings({...settings, thankYouText: e.target.value})} placeholder="Contoh: *** THANK YOU ***" />
+                    <span className="hint">Teks yang ditampilkan di bagian paling bawah struk</span>
+                  </div>
+                </div>
               <span className="hint" style={{marginTop: '8px', display: 'block'}}>Footer tampil di bagian paling bawah struk sebelum "Terima Kasih"</span>
             </section>
 
@@ -1264,13 +1256,6 @@ function App() {
                         style={{ display: 'block', margin: '0 auto', maxWidth: '100%' }}
                       />
                     </div>
-                  </div>
-                )}
-
-                {/* TICKET NUMBER */}
-                {header.ticketNumber && (
-                  <div style={{ textAlign: 'center', margin: '2px 0', padding: '6px', border: '2px dashed currentColor', borderRadius: '4px', fontSize: '1.6em', fontWeight: 'bold', letterSpacing: '3px' }}>
-                    {header.ticketNumber}
                   </div>
                 )}
 
