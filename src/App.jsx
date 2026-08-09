@@ -85,6 +85,8 @@ function App() {
     footer: '** Supported by bee.id **',
     footerLine2: '',
     footerLine3: '',
+    footerLine4: '',
+    footerLine5: '',
   })
 
   const addCustomField = () => {
@@ -119,6 +121,7 @@ function App() {
     showPaymentMethod: true,
     showChange: true,
     showThankYou: true,
+    thankYouText: '*** THANK YOU ***',
     showLogo: true,
     showHeaderLines: true,
     showTransactionInfo: true,
@@ -302,6 +305,8 @@ function App() {
       footer: '** Supported by bee.id **',
       footerLine2: '',
       footerLine3: '',
+      footerLine4: '',
+      footerLine5: '',
     })
     setItems([
       { id: 1, name: 'Beras Premium 5kg', qty: 2, unit: 'Pack', price: 68000 },
@@ -313,7 +318,7 @@ function App() {
     setDiscount(0); setDiscountType('nominal')
     setTax(11); setTaxType('percent')
     setPayment(200000); setPaymentMethod('Tunai')
-    setSettings(p => ({ ...p, showLogo: true, logoText: '', logoWidth: 120, logoHeight: 120, logoShape: 'none', logoBorderWidth: 2, logoBorderColor: '#000000', logoBorderStyle: 'solid', logoBgColor: 'transparent', showQRCode: false, qrCodeText: '', qrCodeData: generateQRCodeData(), qrCodeSize: 160, qrCodeFgColor: '#000000', qrCodeBgColor: '#ffffff', qrCodeLevel: 'M', qrCodeBorder: false, qrCodeBorderWidth: 2, qrCodeBorderColor: '#000000', qrCodeFrameWidth: 4, fontWeight: '400' }))
+    setSettings(p => ({ ...p, showLogo: true, logoText: '', logoWidth: 120, logoHeight: 120, logoShape: 'none', logoBorderWidth: 2, logoBorderColor: '#000000', logoBorderStyle: 'solid', logoBgColor: 'transparent', showQRCode: false, qrCodeText: '', qrCodeData: generateQRCodeData(), qrCodeSize: 160, qrCodeFgColor: '#000000', qrCodeBgColor: '#ffffff', qrCodeLevel: 'M', qrCodeBorder: false, qrCodeBorderWidth: 2, qrCodeBorderColor: '#000000', qrCodeFrameWidth: 4, fontWeight: '400', showThankYou: true, thankYouText: '*** THANK YOU ***' }))
     setLogoImage('')
     nextId.current = 6
     setShowReset(false)
@@ -526,20 +531,21 @@ function App() {
     }
 
     // Footer
-    if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3) {
+    if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3 || header.footerLine4 || header.footerLine5) {
       h += `<div style="text-align:center;font-size:${fs*0.95}px;margin-top:2px;line-height:1.5;">`
       if (header.socialMedia) h += `<div style="font-weight:bold;margin-bottom:2px;">📱 ${header.socialMedia}</div>`
       if (header.wifiPassword) h += `<div style="margin-bottom:4px;">📶 WiFi: ${header.wifiPassword}</div>`
       if (header.footer) h += `<div>${header.footer}</div>`
       if (header.footerLine2) h += `<div>${header.footerLine2}</div>`
       if (header.footerLine3) h += `<div>${header.footerLine3}</div>`
+      if (header.footerLine4) h += `<div>${header.footerLine4}</div>`
+      if (header.footerLine5) h += `<div>${header.footerLine5}</div>`
       h += `</div>`
     }
 
     // Thank You
-    if (settings.showThankYou) {
-      h += `<div style="text-align:center;margin-top:2px;font-size:${fs}px;font-weight:bold;">*** THANK YOU ***</div>`
-      h += `<div style="text-align:center;font-size:${fs*0.9}px;color:#888;">~ Please Come Again ~</div>`
+    if (settings.showThankYou && settings.thankYouText) {
+      h += `<div style="text-align:center;margin-top:2px;font-size:${fs}px;font-weight:bold;">${settings.thankYouText}</div>`
     }
 
     h += `</div>`
@@ -671,7 +677,7 @@ function App() {
       p.push(0x1D, 0x21, 0x00) // Normal size
     }
 
-    if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3) {
+    if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3 || header.footerLine4 || header.footerLine5) {
       p.push(0x1B, 0x61, 0x01) // Center align
       p.push(...enc.encode('\n'))
       if (header.socialMedia) p.push(...enc.encode('Social: ' + header.socialMedia + '\n'))
@@ -679,12 +685,14 @@ function App() {
       if (header.footer) p.push(...enc.encode(header.footer + '\n'))
       if (header.footerLine2) p.push(...enc.encode(header.footerLine2 + '\n'))
       if (header.footerLine3) p.push(...enc.encode(header.footerLine3 + '\n'))
+      if (header.footerLine4) p.push(...enc.encode(header.footerLine4 + '\n'))
+      if (header.footerLine5) p.push(...enc.encode(header.footerLine5 + '\n'))
       p.push(...enc.encode('\n'))
     }
 
-    if (settings.showThankYou) {
+    if (settings.showThankYou && settings.thankYouText) {
       p.push(0x1B, 0x61, 0x01)
-      p.push(...enc.encode('\n*** THANK YOU ***\n~ Please Come Again ~\n\n'))
+      p.push(...enc.encode('\n' + settings.thankYouText + '\n\n'))
     }
     
     p.push(0x1D, 0x56, 0x00) // Cut paper
@@ -1018,24 +1026,32 @@ function App() {
             {/* FOOTER */}
             <section className="card">
               <div className="card-h"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary)" strokeWidth="2"><path d="M3 15h18"/><path d="M3 19h18"/><path d="M3 11h18"/><path d="M3 7h18"/></svg><h3>Footer Struk (Bagian Bawah)</h3></div>
-              <div className="grid-2">
-                <div className="fg full">
-                  <label>Footer Baris 1</label>
-                  <input value={header.footer} onChange={e => setHeader({...header, footer: e.target.value})} placeholder="Contoh: ** Supported by bee.id **" />
-                </div>
-                <div className="fg full">
-                  <label>Footer Baris 2 (opsional)</label>
-                  <input value={header.footerLine2 || ''} onChange={e => setHeader({...header, footerLine2: e.target.value})} placeholder="Contoh: Terima kasih atas kunjungan Anda" />
-                </div>
-                <div className="fg full">
-                  <label>Footer Baris 3 (opsional)</label>
-                  <input value={header.footerLine3 || ''} onChange={e => setHeader({...header, footerLine3: e.target.value})} placeholder="Contoh: Barang yang sudah dibeli tidak dapat dikembalikan" />
-                </div>
-                <div className="fg full">
-                  <label>Catatan / Note (tampil miring)</label>
-                  <textarea rows="2" value={header.note} onChange={e => setHeader({...header, note: e.target.value})} placeholder="Catatan tambahan (opsional)" />
-                </div>
-              </div>
+               <div className="grid-2">
+                 <div className="fg full">
+                   <label>Footer Baris 1</label>
+                   <input value={header.footer} onChange={e => setHeader({...header, footer: e.target.value})} placeholder="Contoh: ** Supported by bee.id **" />
+                 </div>
+                 <div className="fg full">
+                   <label>Footer Baris 2 (opsional)</label>
+                   <input value={header.footerLine2 || ''} onChange={e => setHeader({...header, footerLine2: e.target.value})} placeholder="Contoh: Terima kasih atas kunjungan Anda" />
+                 </div>
+                 <div className="fg full">
+                   <label>Footer Baris 3 (opsional)</label>
+                   <input value={header.footerLine3 || ''} onChange={e => setHeader({...header, footerLine3: e.target.value})} placeholder="Contoh: Barang yang sudah dibeli tidak dapat dikembalikan" />
+                 </div>
+                 <div className="fg full">
+                   <label>Footer Baris 4 (opsional)</label>
+                   <input value={header.footerLine4 || ''} onChange={e => setHeader({...header, footerLine4: e.target.value})} placeholder="Contoh: Hubungi kami: 0812-xxxx-xxxx" />
+                 </div>
+                 <div className="fg full">
+                   <label>Footer Baris 5 (opsional)</label>
+                   <input value={header.footerLine5 || ''} onChange={e => setHeader({...header, footerLine5: e.target.value})} placeholder="Contoh: www.tokokita.com" />
+                 </div>
+                 <div className="fg full">
+                   <label>Catatan / Note (tampil miring)</label>
+                   <textarea rows="2" value={header.note} onChange={e => setHeader({...header, note: e.target.value})} placeholder="Catatan tambahan (opsional)" />
+                 </div>
+               </div>
               <span className="hint" style={{marginTop: '8px', display: 'block'}}>Footer tampil di bagian paling bawah struk sebelum "Terima Kasih"</span>
             </section>
 
@@ -1265,24 +1281,23 @@ function App() {
                   </div>
                 )}
 
-                {/* FOOTER */}
-                {(header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3) && (
-                  <div style={{ textAlign: 'center', fontSize: '0.9em', marginTop: '2px', lineHeight: '1.5' }}>
-                    {header.socialMedia && <div style={{ fontWeight: 'bold', marginBottom: '2px' }}>📱 {header.socialMedia}</div>}
-                    {header.wifiPassword && <div style={{ marginBottom: '4px' }}>📶 WiFi: {header.wifiPassword}</div>}
-                    {header.footer && <div>{header.footer}</div>}
-                    {header.footerLine2 && <div>{header.footerLine2}</div>}
-                    {header.footerLine3 && <div>{header.footerLine3}</div>}
-                  </div>
-                )}
+                 {/* FOOTER */}
+                 {(header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3 || header.footerLine4 || header.footerLine5) && (
+                   <div style={{ textAlign: 'center', fontSize: '0.9em', marginTop: '2px', lineHeight: '1.5' }}>
+                     {header.socialMedia && <div style={{ fontWeight: 'bold', marginBottom: '2px' }}>📱 {header.socialMedia}</div>}
+                     {header.wifiPassword && <div style={{ marginBottom: '4px' }}>📶 WiFi: {header.wifiPassword}</div>}
+                     {header.footer && <div>{header.footer}</div>}
+                     {header.footerLine2 && <div>{header.footerLine2}</div>}
+                     {header.footerLine3 && <div>{header.footerLine3}</div>}
+                     {header.footerLine4 && <div>{header.footerLine4}</div>}
+                     {header.footerLine5 && <div>{header.footerLine5}</div>}
+                   </div>
+                 )}
 
-                {/* TERIMA KASIH */}
-                {settings.showThankYou && (
-                  <>
-                    <div style={{ textAlign: 'center', marginTop: '2px', fontWeight: 'bold', fontSize: '1em' }}>*** THANK YOU ***</div>
-                    <div style={{ textAlign: 'center', fontSize: '0.85em', color: '#888' }}>~ Please Come Again ~</div>
-                  </>
-                )}
+                 {/* TERIMA KASIH */}
+                 {settings.showThankYou && settings.thankYouText && (
+                   <div style={{ textAlign: 'center', marginTop: '2px', fontWeight: 'bold', fontSize: '1em' }}>{settings.thankYouText}</div>
+                 )}
               </div>
             </div>
           </div>
@@ -1454,6 +1469,13 @@ function App() {
                     Tampilkan "Terima Kasih"
                   </label>
                 </div>
+                {settings.showThankYou && (
+                  <div className="fg full">
+                    <label>Teks Terima Kasih</label>
+                    <input value={settings.thankYouText} onChange={e => setSettings({...settings, thankYouText: e.target.value})} placeholder="Contoh: *** THANK YOU ***" />
+                    <span className="hint">Teks yang ditampilkan di bagian bawah struk</span>
+                  </div>
+                )}
                 <div className="fg">
                   <label className="cb">
                     <input type="checkbox" checked={settings.showLogo} onChange={e => setSettings({...settings, showLogo: e.target.checked})} />
