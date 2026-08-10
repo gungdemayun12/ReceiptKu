@@ -178,13 +178,65 @@ function App() {
   })
 
   const addCustomField = () => {
-    setHeader({ ...header, customFields: [...header.customFields, { id: Date.now(), label: '', value: '' }] })
+    setHeader(prev => ({ ...prev, customFields: [...prev.customFields, { id: Date.now(), label: '', value: '' }] }))
   }
+
+  const updateHeaderField = (field, val) => {
+    let dateFormatted = val
+    if (field === 'date' && val) {
+      const d = new Date(val)
+      if (!isNaN(d.getTime())) {
+        const ds = d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
+        const ts = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
+        dateFormatted = ds + ' ' + ts
+      }
+    }
+
+    setHeader(prev => {
+      let found = false
+      const updatedFields = prev.customFields.map(cf => {
+        const lbl = (cf.label || '').toLowerCase()
+        if (field === 'cashier' && (lbl === 'cashier' || lbl === 'kasir')) { found = true; return { ...cf, value: val } }
+        if (field === 'customer' && (lbl === 'member' || lbl === 'pelanggan' || lbl === 'customer')) { found = true; return { ...cf, value: val } }
+        if (field === 'receiptNumber' && (lbl === 'trx no' || lbl === 'no. trx' || lbl === 'no struk' || lbl === 'no. struk')) { found = true; return { ...cf, value: val } }
+        if (field === 'date' && (lbl === 'date' || lbl === 'tanggal')) { found = true; return { ...cf, value: dateFormatted } }
+        return cf
+      })
+
+      if (!found) {
+        if (field === 'cashier' && val) updatedFields.push({ id: Date.now(), label: 'Cashier', value: val })
+        if (field === 'customer' && val) updatedFields.push({ id: Date.now() + 1, label: 'Member', value: val })
+        if (field === 'receiptNumber' && val) updatedFields.push({ id: Date.now() + 2, label: 'Trx No', value: val })
+        if (field === 'date' && val) updatedFields.push({ id: Date.now() + 3, label: 'Date', value: dateFormatted })
+      }
+
+      return {
+        ...prev,
+        [field]: val,
+        customFields: updatedFields
+      }
+    })
+  }
+
   const updateCustomField = (id, key, val) => {
-    setHeader({ ...header, customFields: header.customFields.map(cf => cf.id === id ? { ...cf, [key]: val } : cf) })
+    setHeader(prev => {
+      const updatedCustomFields = prev.customFields.map(cf => cf.id === id ? { ...cf, [key]: val } : cf)
+      const newHeader = { ...prev, customFields: updatedCustomFields }
+
+      updatedCustomFields.forEach(cf => {
+        const lbl = (cf.label || '').toLowerCase()
+        if (lbl === 'cashier' || lbl === 'kasir') newHeader.cashier = cf.value
+        else if (lbl === 'member' || lbl === 'pelanggan' || lbl === 'customer') newHeader.customer = cf.value
+        else if (lbl === 'trx no' || lbl === 'no. trx' || lbl === 'no struk' || lbl === 'no. struk') newHeader.receiptNumber = cf.value
+        else if (lbl === 'date' || lbl === 'tanggal') newHeader.date = cf.value
+      })
+
+      return newHeader
+    })
   }
+
   const removeCustomField = (id) => {
-    setHeader({ ...header, customFields: header.customFields.filter(cf => cf.id !== id) })
+    setHeader(prev => ({ ...prev, customFields: prev.customFields.filter(cf => cf.id !== id) }))
   }
 
   const [items, setItems] = useState([
@@ -1066,10 +1118,10 @@ function App() {
             <section className="card">
               <div className="card-h"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--primary)" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><h3>Info Kasir & Pelanggan (Data)</h3></div>
               <div className="grid-2">
-                <div className="fg"><label>Nama Kasir</label><input value={header.cashier} onChange={e => setHeader({...header, cashier: e.target.value})} placeholder="Nama Kasir" /></div>
-                <div className="fg"><label>Member / Pelanggan</label><input value={header.customer} onChange={e => setHeader({...header, customer: e.target.value})} placeholder="CASH / Nama pelanggan" /></div>
-                <div className="fg"><label>Nomor Struk / Transaksi</label><input value={header.receiptNumber} onChange={e => setHeader({...header, receiptNumber: e.target.value})} placeholder="INV-001" /></div>
-                <div className="fg"><label>Tanggal & Waktu</label><input type="datetime-local" value={header.date} onChange={e => setHeader({...header, date: e.target.value})} /></div>
+                <div className="fg"><label>Nama Kasir</label><input value={header.cashier} onChange={e => updateHeaderField('cashier', e.target.value)} placeholder="Nama Kasir" /></div>
+                <div className="fg"><label>Member / Pelanggan</label><input value={header.customer} onChange={e => updateHeaderField('customer', e.target.value)} placeholder="CASH / Nama pelanggan" /></div>
+                <div className="fg"><label>Nomor Struk / Transaksi</label><input value={header.receiptNumber} onChange={e => updateHeaderField('receiptNumber', e.target.value)} placeholder="INV-001" /></div>
+                <div className="fg"><label>Tanggal & Waktu</label><input type="datetime-local" value={header.date} onChange={e => updateHeaderField('date', e.target.value)} /></div>
                 <div className="fg full"><label>Alamat Pelanggan</label><textarea rows="2" value={header.customerAddress} onChange={e => setHeader({...header, customerAddress: e.target.value})} placeholder="Alamat pelanggan (opsional)" /></div>
                 <div className="fg"><label>No. HP Pelanggan</label><input value={header.customerPhone} onChange={e => setHeader({...header, customerPhone: e.target.value})} placeholder="No. HP pelanggan" /></div>
                 <div className="fg full"><label>Catatan / Note (tampil di struk)</label><textarea rows="2" value={header.note} onChange={e => setHeader({...header, note: e.target.value})} placeholder="Catatan tambahan (opsional)" /></div>
