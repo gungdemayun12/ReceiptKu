@@ -565,7 +565,22 @@ function App() {
   const connectBT = async () => {
     if (!navigator.bluetooth) { msg('Web Bluetooth hanya di Chrome/Edge Android', 'error'); return }
     try {
-      const d = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ['000018f0-0000-1000-8000-00805f9b34fb'] })
+      const d = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [
+          '000018f0-0000-1000-8000-00805f9b34fb',
+          '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+          '0000e025-0000-1000-8000-00805f9b34fb',
+          '0000ff00-0000-1000-8000-00805f9b34fb',
+          '0000ff02-0000-1000-8000-00805f9b34fb'
+        ]
+      })
+      if (d.addEventListener) {
+        d.addEventListener('gattserverdisconnected', () => {
+          setConnected(false)
+          msg('Koneksi Bluetooth terputus', 'info')
+        })
+      }
       setDevice(d); setConnected(true)
       msg(`Terhubung ke ${d.name || 'Printer'}`)
     } catch (e) { if (e.name !== 'NotFoundError') msg('Gagal: ' + e.message, 'error') }
@@ -577,12 +592,52 @@ function App() {
   }
 
   const printBT = async () => {
-    if (!connected) { msg('Belum terhubung', 'error'); return }
+    if (!connected || !device) { msg('Belum terhubung ke Bluetooth printer', 'error'); return }
     try {
-      const server = await device.gatt.connect()
-      const svc = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb')
-      const char = await svc.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb')
-      await char.writeValue(generateESCPOS())
+      const server = device.gatt.connected ? device.gatt : await device.gatt.connect()
+      
+      const serviceUUIDs = [
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+        '0000e025-0000-1000-8000-00805f9b34fb',
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        '0000ff02-0000-1000-8000-00805f9b34fb'
+      ]
+
+      let char = null
+      for (const serviceUuid of serviceUUIDs) {
+        try {
+          const svc = await server.getPrimaryService(serviceUuid)
+          const characteristics = await svc.getCharacteristics()
+          for (const c of characteristics) {
+            if (c.properties.write || c.properties.writeWithoutResponse) {
+              char = c
+              break
+            }
+          }
+          if (char) break
+        } catch {
+          // Try next service UUID
+        }
+      }
+
+      if (!char) {
+        const svc = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb')
+        char = await svc.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb')
+      }
+
+      const data = generateESCPOS()
+      const chunkSize = 100 // Split into 100-byte chunks to avoid Web Bluetooth 512 bytes limit
+      for (let i = 0; i < data.length; i += chunkSize) {
+        const chunk = data.slice(i, i + chunkSize)
+        if (char.writeValueWithResponse) {
+          await char.writeValueWithResponse(chunk)
+        } else if (char.writeValueWithoutResponse) {
+          await char.writeValueWithoutResponse(chunk)
+        } else {
+          await char.writeValue(chunk)
+        }
+      }
       msg('Cetak Bluetooth berhasil!')
     } catch (e) { msg('Gagal cetak: ' + e.message, 'error') }
   }
