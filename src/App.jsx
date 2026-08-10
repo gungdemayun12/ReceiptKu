@@ -51,6 +51,94 @@ const UNITS = ['Pcs', 'Kg', 'Gr', 'Liter', 'Ml', 'Meter', 'Cm', 'Box', 'Pack', '
 
 const PAYMENT_METHODS = ['Tunai', 'QRIS/OVO/GoPay', 'Kartu Debit', 'Kartu Kredit', 'Transfer Bank', 'Bayar di Tempat']
 
+// Helper: Convert HTML Canvas to ESC/POS Raster Bitmap (GS v 0)
+function canvasToESCPOSRaster(canvas) {
+  const ctx = canvas.getContext('2d')
+  const width = canvas.width
+  const height = canvas.height
+  const imgData = ctx.getImageData(0, 0, width, height)
+  const data = imgData.data
+
+  const bytesPerLine = Math.ceil(width / 8)
+  const xL = bytesPerLine & 0xFF
+  const xH = (bytesPerLine >> 8) & 0xFF
+  const yL = height & 0xFF
+  const yH = (height >> 8) & 0xFF
+
+  const header = [0x1D, 0x76, 0x30, 0x00, xL, xH, yL, yH]
+  const rasterData = []
+
+  for (let y = 0; y < height; y++) {
+    for (let xByte = 0; xByte < bytesPerLine; xByte++) {
+      let byte = 0
+      for (let bit = 0; bit < 8; bit++) {
+        const x = xByte * 8 + bit
+        if (x < width) {
+          const idx = (y * width + x) * 4
+          const r = data[idx]
+          const g = data[idx + 1]
+          const b = data[idx + 2]
+          const alpha = data[idx + 3]
+          const luminance = 0.299 * r + 0.587 * g + 0.114 * b
+          if (alpha > 128 && luminance < 160) {
+            byte |= (0x80 >> bit)
+          }
+        }
+      }
+      rasterData.push(byte)
+    }
+  }
+
+  return new Uint8Array([...header, ...rasterData])
+}
+
+// Helper: Convert Image DataURL to ESC/POS Raster Bytes
+function imageToESCPOSRaster(dataUrl, targetWidth = 160) {
+  return new Promise((resolve) => {
+    if (!dataUrl) { resolve(null); return }
+    const img = new Image()
+    img.crossOrigin = 'Anonymous'
+    img.onload = () => {
+      try {
+        const w = Math.floor(targetWidth / 8) * 8 || 160
+        const scale = w / img.width
+        const h = Math.round(img.height * scale)
+
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, w, h)
+        ctx.drawImage(img, 0, 0, w, h)
+
+        resolve(canvasToESCPOSRaster(canvas))
+      } catch {
+        resolve(null)
+      }
+    }
+    img.onerror = () => resolve(null)
+    img.src = dataUrl
+  })
+}
+
+// Helper: Convert QR Code to ESC/POS Raster Bytes
+function qrCodeToESCPOSRaster(qrText, targetWidth = 160) {
+  return new Promise((resolve) => {
+    if (!qrText) { resolve(null); return }
+    try {
+      const w = Math.floor(targetWidth / 8) * 8 || 160
+      const canvas = document.createElement('canvas')
+      QRCodeLib.toCanvas(canvas, qrText, { width: w, margin: 1, color: { dark: '#000000', light: '#ffffff' } }, (err) => {
+        if (err) resolve(null)
+        else resolve(canvasToESCPOSRaster(canvas))
+      })
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
 function App() {
   const [header, setHeader] = useState({
     storeName: 'OKA MARKET',
@@ -626,7 +714,7 @@ function App() {
         char = await svc.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb')
       }
 
-      const data = generateESCPOS()
+      const data = await generateESCPOS()
       const chunkSize = 100 // Split into 100-byte chunks to avoid Web Bluetooth 512 bytes limit
       for (let i = 0; i < data.length; i += chunkSize) {
         const chunk = data.slice(i, i + chunkSize)
@@ -642,7 +730,7 @@ function App() {
     } catch (e) { msg('Gagal cetak: ' + e.message, 'error') }
   }
 
-  const generateESCPOS = () => {
+  const generateESCPOS = async () => {
     const enc = new TextEncoder()
     const p = []
     const cp = settings.charPerLine
@@ -650,38 +738,73 @@ function App() {
 
     p.push(0x1B, 0x40) // Initialize
     p.push(0x1B, 0x61, 0x01) // Center align
-    if (header.storeName) p.push(...enc.encode(header.storeName + '\n'))
-    
+
+    // Logo (Gambar atau Teks)
+    if (settings.showLogo && logoImage) {
+      const logoRaster = await imageToESCPOSRaster(logoImage, Math.min(200, Math.max(80, settings.logoWidth || 160)))
+      if (logoRaster) {
+        p.push(...logoRaster)
+        p.push(...enc.encode('\n'))
+      }
+    } else if (settings.showLogo && settings.logoText) {
+      p.push(0x1B, 0x45, 0x01) // Bold
+      p.push(...enc.encode(settings.logoText + '\n'))
+      p.push(0x1B, 0x45, 0x00)
+    }
+
+    // Nama Toko
+    if (header.storeName) {
+      p.push(0x1B, 0x45, 0x01) // Bold
+      p.push(...enc.encode(header.storeName + '\n'))
+      p.push(0x1B, 0x45, 0x00)
+    }
+
+    // Header Lines (1, 2, 3)
+    if (header.headerLine1) p.push(...enc.encode(header.headerLine1 + '\n'))
+    if (header.headerLine2) p.push(...enc.encode(header.headerLine2 + '\n'))
+    if (header.headerLine3) p.push(...enc.encode(header.headerLine3 + '\n'))
+
     const parts = []
     if (header.storeAddress) parts.push(header.storeAddress.replace(/\n/g, ', '))
     if (header.storePhone) parts.push(header.storePhone)
     if (header.storePhone2) parts.push(header.storePhone2)
     if (parts.length > 0) p.push(...enc.encode(parts.join(', ') + '\n'))
 
-    if (header.receiptTitle) p.push(...enc.encode('\n' + header.receiptTitle + '\n'))
-    
-    p.push(0x1B, 0x61, 0x00) // Left align
-    p.push(...enc.encode('\n'))
+    // Judul Struk
+    if (header.receiptTitle) {
+      p.push(...enc.encode('\n' + sep + '\n'))
+      p.push(0x1B, 0x45, 0x01)
+      p.push(...enc.encode(header.receiptTitle + '\n'))
+      p.push(0x1B, 0x45, 0x00)
+    }
 
+    p.push(...enc.encode(sep + '\n'))
+    p.push(0x1B, 0x61, 0x00) // Left align
+
+    // Info Transaksi & Custom Fields
     const infoRow = (label, value) => {
       p.push(...enc.encode(label.padEnd(8) + ': ' + value + '\n'))
     }
 
     if (header.date) {
       const d = new Date(header.date)
-      const ds = d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
-      const ts = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
-      infoRow('Date', ds + ' ' + ts)
+      const ds = isNaN(d.getTime()) ? header.date : d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
+      const ts = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
+      infoRow('Date', ds + (ts ? ' ' + ts : ''))
     }
     if (header.cashier && settings.showCashier) infoRow('Cashier', header.cashier)
     if (header.receiptNumber) infoRow('Trx No', header.receiptNumber)
     if (header.customer && settings.showCustomer) infoRow('Member', header.customer)
-    header.customFields.forEach(cf => {
-      if (cf.label && cf.value) infoRow(cf.label.substring(0, 8), cf.value)
-    })
+    if (header.ticketNumber) infoRow('Ticket', header.ticketNumber)
+    if (header.customFields) {
+      header.customFields.forEach(cf => {
+        if (cf.label && cf.value) infoRow(cf.label.substring(0, 8), cf.value)
+      })
+    }
 
-    p.push(...enc.encode('\n' + sep + '\n'))
+    p.push(...enc.encode(sep + '\n'))
 
+    // Items
     items.forEach(item => {
       if (!item.name) return
       const sub = item.qty * item.price
@@ -694,8 +817,9 @@ function App() {
 
     p.push(...enc.encode(sep + '\n'))
 
+    // Totals
     const totalRow = (label, value) => {
-      const vStr = fmt(value).replace('Rp', '')
+      const vStr = typeof value === 'number' ? fmt(value).replace('Rp', '') : String(value)
       const spaceLen = Math.max(1, cp - label.length - vStr.length)
       p.push(...enc.encode(`${label}${' '.repeat(spaceLen)}${vStr}\n`))
     }
@@ -715,12 +839,30 @@ function App() {
 
     p.push(...enc.encode(sep + '\n'))
 
+    // QR Code / Barcode Gambar
     if (settings.showQRCode && settings.qrCodeData) {
-      p.push(...enc.encode('\nQR: ' + settings.qrCodeData + '\n'))
+      p.push(0x1B, 0x61, 0x01) // Center align
+      if (settings.qrCodeText) {
+        p.push(...enc.encode(settings.qrCodeText + '\n'))
+      }
+      const qrRaster = await qrCodeToESCPOSRaster(settings.qrCodeData, 192)
+      if (qrRaster) {
+        p.push(...qrRaster)
+        p.push(...enc.encode('\n'))
+      } else {
+        p.push(...enc.encode('QR: ' + settings.qrCodeData + '\n'))
+      }
     }
 
+    // Catatan
+    if (header.note) {
+      p.push(0x1B, 0x61, 0x01)
+      p.push(...enc.encode('\n' + header.note + '\n'))
+    }
+
+    // Footer Info
     if (header.socialMedia || header.wifiPassword || header.footer || header.footerLine2 || header.footerLine3 || header.footerLine4 || header.footerLine5) {
-      p.push(0x1B, 0x61, 0x01) // Center align
+      p.push(0x1B, 0x61, 0x01)
       p.push(...enc.encode('\n'))
       if (header.socialMedia) p.push(...enc.encode('Social: ' + header.socialMedia + '\n'))
       if (header.wifiPassword) p.push(...enc.encode('WiFi: ' + header.wifiPassword + '\n'))
@@ -732,11 +874,16 @@ function App() {
       p.push(...enc.encode('\n'))
     }
 
+    // Ucapan Terima Kasih
     if (settings.showThankYou && settings.thankYouText) {
       p.push(0x1B, 0x61, 0x01)
-      p.push(...enc.encode('\n' + settings.thankYouText + '\n\n'))
+      p.push(0x1B, 0x45, 0x01)
+      p.push(...enc.encode('\n' + settings.thankYouText + '\n'))
+      p.push(0x1B, 0x45, 0x00)
     }
-    
+
+    // Spacing ekstra (6 baris kosong) agar teks 'THANK YOU' berada di luar pisau pemotong
+    p.push(...enc.encode('\n\n\n\n\n\n'))
     p.push(0x1D, 0x56, 0x00) // Cut paper
     return new Uint8Array(p)
   }
