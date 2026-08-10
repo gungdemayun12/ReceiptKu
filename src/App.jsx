@@ -838,20 +838,21 @@ function App() {
       p.push(...enc.encode(label.padEnd(8) + ': ' + value + '\n'))
     }
 
-    if (header.date) {
-      const d = new Date(header.date)
-      const ds = isNaN(d.getTime()) ? header.date : d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
-      const ts = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
-      infoRow('Date', ds + (ts ? ' ' + ts : ''))
-    }
-    if (header.cashier && settings.showCashier) infoRow('Cashier', header.cashier)
-    if (header.receiptNumber) infoRow('Trx No', header.receiptNumber)
-    if (header.customer && settings.showCustomer) infoRow('Member', header.customer)
-    if (header.ticketNumber) infoRow('Ticket', header.ticketNumber)
-    if (header.customFields) {
+    if (header.customFields && header.customFields.length > 0) {
       header.customFields.forEach(cf => {
         if (cf.label && cf.value) infoRow(cf.label.substring(0, 8), cf.value)
       })
+    } else {
+      if (header.date) {
+        const d = new Date(header.date)
+        const ds = isNaN(d.getTime()) ? header.date : d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')
+        const ts = isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':')
+        infoRow('Date', ds + (ts ? ' ' + ts : ''))
+      }
+      if (header.cashier && settings.showCashier) infoRow('Cashier', header.cashier)
+      if (header.receiptNumber) infoRow('Trx No', header.receiptNumber)
+      if (header.customer && settings.showCustomer) infoRow('Member', header.customer)
+      if (header.ticketNumber) infoRow('Ticket', header.ticketNumber)
     }
 
     p.push(...enc.encode(sep + '\n'))
