@@ -399,7 +399,7 @@ function App() {
   }
 
   const addItem = () => {
-    setItems([...items, { id: nextId.current, name: '', qty: 1, unit: 'Pcs', price: 0 }])
+    setItems([...items, { id: nextId.current, name: '', qty: 1, unit: '', price: 0 }])
     nextId.current++
   }
 
@@ -589,22 +589,23 @@ function App() {
     items.forEach(item => {
       if (!item.name) return
       const sub = item.qty * item.price
+      const unitText = item.unit && item.unit !== 'Tanpa Satuan' ? item.unit.trim() + ' ' : ''
       h += `<div style="padding:2px 0;font-size:${fs*0.95}px;">`
       
       if (settings.receiptLayout === 'layout2') {
         h += `<div style="display:flex;">`
         h += `<span style="flex:1;padding-right:4px;">${item.name}</span>`
-        h += `<span style="width:40px;text-align:center;">${item.qty}</span>`
+        h += `<span style="width:40px;text-align:center;">${item.qty}${unitText ? ' ' + unitText.trim() : ''}</span>`
         h += `<span style="width:70px;text-align:right;">${fmt(sub).replace('Rp', '')}</span>`
         h += `</div>`
       } else if (settings.receiptLayout === 'layout3') {
         h += `<div style="display:flex;justify-content:space-between;">`
-        h += `<span>${item.qty}x ${item.name}</span>`
+        h += `<span>${item.qty} ${unitText}x ${item.name}</span>`
         h += `<span>${fmt(sub).replace('Rp', '')}</span>`
         h += `</div>`
       } else if (settings.receiptLayout === 'layout4') {
         h += `<div style="display:flex;justify-content:space-between;align-items:center;">`
-        h += `<div style="flex:1;"><div style="font-weight:bold;">${item.name}</div><div style="font-size:${fs*0.85}px;color:#555;">${item.qty} x ${fmt(item.price).replace('Rp', '')}</div></div>`
+        h += `<div style="flex:1;"><div style="font-weight:bold;">${item.name}</div><div style="font-size:${fs*0.85}px;color:#555;">${item.qty} ${unitText}x ${fmt(item.price).replace('Rp', '')}</div></div>`
         h += `<div style="font-weight:bold;font-size:${fs*1.05}px;">${fmt(sub).replace('Rp', '')}</div>`
         h += `</div>`
       } else if (settings.receiptLayout === 'layout5') {
@@ -612,12 +613,12 @@ function App() {
         h += `<span style="letter-spacing:1px;font-weight:600;">${item.name}</span>`
         h += `<span style="font-weight:bold;">${fmt(sub).replace('Rp', '')}</span>`
         h += `</div>`
-        h += `<div style="font-size:${fs*0.85}px;color:#777;letter-spacing:1px;">${item.qty} x ${fmt(item.price).replace('Rp', '')}</div>`
+        h += `<div style="font-size:${fs*0.85}px;color:#777;letter-spacing:1px;">${item.qty} ${unitText}x ${fmt(item.price).replace('Rp', '')}</div>`
       } else {
         // Layout 1 (Classic)
         h += `<div>${item.name}</div>`
         h += `<div style="display:flex;justify-content:space-between;padding-left:8px;">`
-        h += `<span>${item.qty} x ${fmt(item.price).replace('Rp', '')}</span>`
+        h += `<span>${item.qty} ${unitText}x ${fmt(item.price).replace('Rp', '')}</span>`
         h += `<span>${fmt(sub).replace('Rp', '')}</span>`
         h += `</div>`
       }
@@ -862,7 +863,8 @@ function App() {
       if (!item.name) return
       const sub = item.qty * item.price
       p.push(...enc.encode(`${item.name}\n`))
-      const qtyStr = ` ${item.qty} ${item.unit !== 'Pcs' && item.unit !== '' ? item.unit + ' ' : ''}x ${fmt(item.price).replace('Rp', '')}`
+      const unitText = item.unit && item.unit !== 'Tanpa Satuan' ? item.unit.trim() + ' ' : ''
+      const qtyStr = ` ${item.qty} ${unitText}x ${fmt(item.price).replace('Rp', '')}`
       const subStr = fmt(sub).replace('Rp', '')
       const spaceLen = Math.max(1, cp - qtyStr.length - subStr.length)
       p.push(...enc.encode(`${qtyStr}${' '.repeat(spaceLen)}${subStr}\n`))
@@ -1199,7 +1201,7 @@ function App() {
                     <div className="fg"><label>Nama Barang <span className="req">*</span></label><input value={item.name} onChange={e => updItem(item.id, 'name', e.target.value)} placeholder="Nama barang" /></div>
                     <div className="item-detail">
                       <div className="fg"><label>Jumlah</label><input type="number" min="0" value={item.qty} onChange={e => updItem(item.id, 'qty', Math.max(0, Number(e.target.value)))} /></div>
-                      <div className="fg"><label>Satuan</label><select value={item.unit} onChange={e => updItem(item.id, 'unit', e.target.value)}>{UNITS.map(u => <option key={u}>{u}</option>)}</select></div>
+                      <div className="fg"><label>Satuan (opsional)</label><select value={item.unit || ''} onChange={e => updItem(item.id, 'unit', e.target.value)}><option value="">- Tanpa Satuan -</option>{UNITS.map(u => <option key={u} value={u}>{u}</option>)}</select></div>
                       <div className="fg"><label>Harga Satuan</label><input type="number" min="0" value={item.price} onChange={e => updItem(item.id, 'price', Math.max(0, Number(e.target.value)))} placeholder="0" /></div>
                     </div>
                     <div className="item-sub">Subtotal: <b>{fmt(item.qty * item.price)}</b></div>
@@ -1430,25 +1432,27 @@ function App() {
                 )}
 
                 {/* ITEMS */}
-                {items.map((item, i) => (
+                {items.map((item, i) => {
+                  const unitText = item.unit && item.unit !== 'Tanpa Satuan' ? item.unit.trim() + ' ' : ''
+                  return (
                   <div key={i} style={{ padding: '2px 0', fontSize: '0.9em' }}>
                     {item.name ? (
                       settings.receiptLayout === 'layout2' ? (
                         <div style={{ display: 'flex' }}>
                           <span style={{ flex: 1, paddingRight: '4px' }}>{item.name}</span>
-                          <span style={{ width: '40px', textAlign: 'center' }}>{item.qty}</span>
+                          <span style={{ width: '40px', textAlign: 'center' }}>{item.qty}{unitText ? ' ' + unitText.trim() : ''}</span>
                           <span style={{ width: '70px', textAlign: 'right' }}>{fmt(item.qty * item.price).replace('Rp', '')}</span>
                         </div>
                       ) : settings.receiptLayout === 'layout3' ? (
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span>{item.qty}x {item.name}</span>
+                          <span>{item.qty} {unitText}x {item.name}</span>
                           <span>{fmt(item.qty * item.price).replace('Rp', '')}</span>
                         </div>
                       ) : settings.receiptLayout === 'layout4' ? (
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <div style={{ flex: 1 }}>
                             <div style={{ fontWeight: 'bold' }}>{item.name}</div>
-                            <div style={{ fontSize: '0.85em', color: '#555' }}>{item.qty} x {fmt(item.price).replace('Rp', '')}</div>
+                            <div style={{ fontSize: '0.85em', color: '#555' }}>{item.qty} {unitText}x {fmt(item.price).replace('Rp', '')}</div>
                           </div>
                           <div style={{ fontWeight: 'bold', fontSize: '1.05em' }}>{fmt(item.qty * item.price).replace('Rp', '')}</div>
                         </div>
@@ -1458,13 +1462,13 @@ function App() {
                             <span style={{ letterSpacing: '1px', fontWeight: '600' }}>{item.name}</span>
                             <span style={{ fontWeight: 'bold' }}>{fmt(item.qty * item.price).replace('Rp', '')}</span>
                           </div>
-                          <div style={{ fontSize: '0.85em', color: '#777', letterSpacing: '1px' }}>{item.qty} x {fmt(item.price).replace('Rp', '')}</div>
+                          <div style={{ fontSize: '0.85em', color: '#777', letterSpacing: '1px' }}>{item.qty} {unitText}x {fmt(item.price).replace('Rp', '')}</div>
                         </>
                       ) : (
                         <>
                           <div>{item.name}</div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', paddingLeft: '8px' }}>
-                            <span>{item.qty} x {fmt(item.price).replace('Rp', '')}</span>
+                            <span>{item.qty} {unitText}x {fmt(item.price).replace('Rp', '')}</span>
                             <span>{fmt(item.qty * item.price).replace('Rp', '')}</span>
                           </div>
                         </>
@@ -1473,7 +1477,8 @@ function App() {
                       <div className="s-empty">(empty)</div>
                     )}
                   </div>
-                ))}
+                  )
+                })}
 
                 <div style={{ borderBottom: settings.borderStyle === 'equals' ? '3px double currentColor' : settings.borderStyle === 'stars' ? '2px dotted currentColor' : '1px dashed currentColor', margin: '6px 0' }}></div>
 
