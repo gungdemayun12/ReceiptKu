@@ -291,6 +291,8 @@ function App() {
   const [discountType, setDiscountType] = useState('nominal')
   const [tax, setTax] = useState(11)
   const [taxType, setTaxType] = useState('percent')
+  const [serviceCharge, setServiceCharge] = useState(0)
+  const [serviceChargeType, setServiceChargeType] = useState('percent')
   const [payment, setPayment] = useState(200000)
   const [paymentMethod, setPaymentMethod] = useState('Tunai')
 
@@ -314,7 +316,8 @@ function App() {
   const subtotal = items.reduce((s, i) => s + (i.qty * i.price), 0)
   const discVal = discountType === 'percent' ? subtotal * (discount / 100) : discount
   const taxVal = taxType === 'percent' ? (subtotal - discVal) * (tax / 100) : tax
-  const total = Math.max(0, subtotal - discVal + taxVal)
+  const serviceChargeVal = serviceChargeType === 'percent' ? (subtotal - discVal) * (serviceCharge / 100) : serviceCharge
+  const total = Math.max(0, subtotal - discVal + taxVal + serviceChargeVal)
   const change = payment > 0 ? payment - total : 0
 
   const fmt = (n) => {
@@ -457,6 +460,7 @@ function App() {
     ])
     setDiscount(0); setDiscountType('nominal')
     setTax(11); setTaxType('percent')
+    setServiceCharge(0); setServiceChargeType('percent')
     setPayment(200000); setPaymentMethod('Tunai')
     setSettings(p => ({ ...p, showLogo: true, logoText: '', logoWidth: 120, logoHeight: 120, logoShape: 'none', logoBorderWidth: 2, logoBorderColor: '#000000', logoBorderStyle: 'solid', logoBgColor: 'transparent', showQRCode: false, qrCodeText: '', qrCodeData: generateQRCodeData(), qrCodeSize: 160, qrCodeFgColor: '#000000', qrCodeBgColor: '#ffffff', qrCodeLevel: 'M', qrCodeBorder: false, qrCodeBorderWidth: 2, qrCodeBorderColor: '#000000', qrCodeFrameWidth: 4, fontWeight: '400', showThankYou: true, thankYouText: '*** THANK YOU ***' }))
     setLogoImage('')
@@ -473,7 +477,7 @@ function App() {
   }
 
   const exportData = () => {
-    const data = { header, items, discount, discountType, tax, taxType, payment, paymentMethod, settings }
+    const data = { header, items, discount, discountType, tax, taxType, serviceCharge, serviceChargeType, payment, paymentMethod, settings }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -495,6 +499,8 @@ function App() {
         if (d.discountType) setDiscountType(d.discountType)
         if (d.tax !== undefined) setTax(d.tax)
         if (d.taxType) setTaxType(d.taxType)
+        if (d.serviceCharge !== undefined) setServiceCharge(d.serviceCharge)
+        if (d.serviceChargeType) setServiceChargeType(d.serviceChargeType)
         if (d.payment !== undefined) setPayment(d.payment)
         if (d.paymentMethod) setPaymentMethod(d.paymentMethod)
         if (d.settings) setSettings(p => ({ ...p, ...d.settings }))
@@ -634,11 +640,15 @@ function App() {
       const label = discountType === 'percent' ? `Discount (${discount}%)` : 'Discount'
       h += `<div style="display:flex;justify-content:space-between;padding:1px 0;"><span>${label}</span><span>-${fmt(discVal).replace('Rp', '')}</span></div>`
     }
-    if (taxVal > 0) {
-      const label = taxType === 'percent' ? `Tax (${tax}%)` : 'Tax'
-      h += `<div style="display:flex;justify-content:space-between;padding:1px 0;"><span>${label}</span><span>${fmt(taxVal).replace('Rp', '')}</span></div>`
-    }
-    h += `<div style="display:flex;justify-content:space-between;padding:2px 0;font-weight:bold;"><span>Total</span><span>${fmt(total).replace('Rp', '')}</span></div>`
+     if (taxVal > 0) {
+       const label = taxType === 'percent' ? `Tax (${tax}%)` : 'Tax'
+       h += `<div style="display:flex;justify-content:space-between;padding:1px 0;"><span>${label}</span><span>${fmt(taxVal).replace('Rp', '')}</span></div>`
+     }
+     if (serviceChargeVal > 0) {
+       const label = serviceChargeType === 'percent' ? `Service Charge (${serviceCharge}%)` : 'Service Charge'
+       h += `<div style="display:flex;justify-content:space-between;padding:1px 0;"><span>${label}</span><span>${fmt(serviceChargeVal).replace('Rp', '')}</span></div>`
+     }
+     h += `<div style="display:flex;justify-content:space-between;padding:2px 0;font-weight:bold;"><span>Total</span><span>${fmt(total).replace('Rp', '')}</span></div>`
     if (payment > 0) {
       const payLabel = paymentMethod === 'Tunai' ? 'CASH' : paymentMethod.toUpperCase()
       h += `<div style="display:flex;justify-content:space-between;padding:1px 0;"><span>${payLabel}</span><span>${fmt(payment).replace('Rp', '')}</span></div>`
@@ -882,6 +892,7 @@ function App() {
     totalRow('Subtotal', subtotal)
     if (discVal > 0) totalRow(discountType === 'percent' ? `Discount (${discount}%)` : 'Discount', -discVal)
     if (taxVal > 0) totalRow(taxType === 'percent' ? `Tax (${tax}%)` : 'Tax', taxVal)
+    if (serviceChargeVal > 0) totalRow(serviceChargeType === 'percent' ? `Service Charge (${serviceCharge}%)` : 'Service Charge', serviceChargeVal)
     totalRow('Total', total)
     if (payment > 0) {
       const payLabel = paymentMethod === 'Tunai' ? 'CASH' : paymentMethod.toUpperCase()
@@ -1230,16 +1241,25 @@ function App() {
                     </select>
                   </div>
                 </div>
-                <div className="fg">
-                  <label>Pajak</label>
-                  <div className="input-grp">
-                    <input type="number" min="0" value={tax} onChange={e => setTax(Math.max(0, Number(e.target.value)))} placeholder="0" />
-                    <select value={taxType} onChange={e => setTaxType(e.target.value)}>
-                      <option value="percent">%</option><option value="nominal">Rp</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
+                 <div className="fg">
+                   <label>Pajak</label>
+                   <div className="input-grp">
+                     <input type="number" min="0" value={tax} onChange={e => setTax(Math.max(0, Number(e.target.value)))} placeholder="0" />
+                     <select value={taxType} onChange={e => setTaxType(e.target.value)}>
+                       <option value="percent">%</option><option value="nominal">Rp</option>
+                     </select>
+                   </div>
+                 </div>
+                 <div className="fg">
+                   <label>Biaya Layanan</label>
+                   <div className="input-grp">
+                     <input type="number" min="0" value={serviceCharge} onChange={e => setServiceCharge(Math.max(0, Number(e.target.value)))} placeholder="0" />
+                     <select value={serviceChargeType} onChange={e => setServiceChargeType(e.target.value)}>
+                       <option value="percent">%</option><option value="nominal">Rp</option>
+                     </select>
+                   </div>
+                 </div>
+               </div>
             </section>
 
             {/* PEMBAYARAN */}
