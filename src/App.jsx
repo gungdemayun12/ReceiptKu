@@ -1507,6 +1507,7 @@ function App() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}><span>Subtotal</span><span>{fmt(subtotal).replace('Rp', '')}</span></div>
                   {discVal > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}><span>{discountType === 'percent' ? `Discount (${discount}%)` : 'Discount'}</span><span>-{fmt(discVal).replace('Rp', '')}</span></div>}
                   {taxVal > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}><span>{taxType === 'percent' ? `Tax (${tax}%)` : 'Tax'}</span><span>{fmt(taxVal).replace('Rp', '')}</span></div>}
+                  {serviceChargeVal > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', padding: '1px 0' }}><span>{serviceChargeType === 'percent' ? `Service Charge (${serviceCharge}%)` : 'Service Charge'}</span><span>{fmt(serviceChargeVal).replace('Rp', '')}</span></div>}
                   <div style={{ display: 'flex', justifyContent: 'space-between', padding: '2px 0', fontWeight: 'bold' }}><span>Total</span><span>{fmt(total).replace('Rp', '')}</span></div>
                   {payment > 0 && (
                     <>
