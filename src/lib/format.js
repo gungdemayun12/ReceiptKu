@@ -307,13 +307,15 @@ export const safeFilename = (s) =>
     .replace(/[\\/:*?"<>|\s]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'struk'
 
-export const generateReceiptNumber = (prefix = 'INV', date = new Date()) => {
+const RANDOM_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+const randomCodeBlock = (len = 4) => {
+  const pick = () => RANDOM_ALPHABET[Math.floor(Math.random() * RANDOM_ALPHABET.length)]
+  return Array.from({ length: len }, pick).join('')
+}
+
+export const generateReceiptNumber = (prefix = 'INV') => {
   const code = String(prefix || 'INV').trim().toUpperCase() || 'INV'
-  const y = date.getFullYear()
-  const m = pad2(date.getMonth() + 1)
-  const d = pad2(date.getDate())
-  const seq = pad2(Math.floor(Math.random() * 90) + 10)
-  return `${code}/${y}${m}${d}/${seq}`
+  return `${code}/${randomCodeBlock(4)}-${randomCodeBlock(4)}`
 }
 
 /**
@@ -323,12 +325,10 @@ export const generateReceiptNumber = (prefix = 'INV', date = new Date()) => {
  * who would otherwise type "1", "2", "3" and lose track. The alphabet omits
  * lookalikes (0/O, 1/I/L) because the code gets read aloud and copied by hand.
  */
-export const randomReceiptCode = () => {
-  const alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
-  const pick = () => alphabet[Math.floor(Math.random() * alphabet.length)]
-  const block = () => Array.from({ length: 4 }, pick).join('')
-  return `${block()}-${block()}`
-}
+export const randomReceiptCode = () => `${randomCodeBlock(4)}-${randomCodeBlock(4)}`
+
+/** Pure random alphanumeric code for QR generation (no date/time or URLs). */
+export const randomQrCode = () => `${randomCodeBlock(4)}-${randomCodeBlock(4)}-${randomCodeBlock(4)}`
 
 /** Units that make sense for a shop, grouped so the list is scannable. */
 export const UNIT_GROUPS = [
@@ -342,7 +342,23 @@ export const UNIT_GROUPS = [
 
 export const UNITS = UNIT_GROUPS.flatMap((g) => g.units)
 
-export const ORDER_TYPES = ['Makanan', 'Minuman', 'Jasa', 'Laundry', 'Retail', 'Lainnya']
+export const ORDER_TYPES = [
+  'Makanan',
+  'Minuman',
+  'Buah',
+  'Sayur',
+  'Kue & Roti',
+  'Sembako',
+  'Obat & Kesehatan',
+  'Kosmetik',
+  'Pakaian',
+  'Elektronik',
+  'ATK',
+  'Jasa',
+  'Laundry',
+  'Retail',
+  'Lainnya',
+]
 export const DINE_IN_TYPES = ['Dine In', 'Take Away', 'Delivery', 'Drive Thru', 'Pick Up']
 
 export const PAYMENT_METHODS = [

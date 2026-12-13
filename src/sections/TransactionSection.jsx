@@ -10,7 +10,7 @@ export default function TransactionSection({ header, setHeader, errors, notify, 
   const L = (key) => labelProps(key, labels, onLabelChange)
 
   const makeNumber = () => {
-    const num = generateReceiptNumber(header.receiptPrefix || 'INV', header.date ? new Date(header.date) : new Date())
+    const num = generateReceiptNumber(header.receiptPrefix || 'INV')
     set({ receiptNumber: num })
     notify(`Nomor struk dibuat: ${num}`, 'info')
   }
@@ -48,7 +48,7 @@ export default function TransactionSection({ header, setHeader, errors, notify, 
                 placeholder={PH.receiptNumber}
                 maxLength={50}
               />
-              <button type="button" className="btn btn-secondary" onClick={makeNumber} title="Buat nomor dari awalan dan tanggal">
+              <button type="button" className="btn btn-secondary" onClick={makeNumber} title="Buat nomor acak dengan awalan">
                 <FontAwesomeIcon icon={faShuffle} aria-hidden="true" /> Buat
               </button>
               <button type="button" className="btn btn-secondary" onClick={makeRandomNumber} title="Buat nomor acak">

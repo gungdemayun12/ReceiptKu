@@ -72,6 +72,7 @@ function ItemRow({ item, index, onChange, onRemove, canRemove, errors, labels, o
         <Field label="Satuan" htmlFor={`item-unit-${item.id}`}>
           {({ id }) => (
             <Select id={id} value={item.unit} onChange={(v) => set({ unit: v })}>
+              <option value="">Tanpa satuan</option>
               {UNIT_GROUPS.map((g) => (
                 <optgroup key={g.label} label={g.label}>
                   {g.units.map((u) => <option key={u} value={u}>{u}</option>)}

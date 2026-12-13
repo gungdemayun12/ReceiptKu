@@ -16,7 +16,7 @@ import {
   faLanguage,
 } from '@fortawesome/free-solid-svg-icons'
 import { Field, TextInput, Select, Section, Check, Alert, EmptyState } from '../components/ui.jsx'
-import { PAPER_SIZES, rupiah, formatHistoryDate, groupDigits, randomReceiptCode } from '../lib/format.js'
+import { PAPER_SIZES, rupiah, formatHistoryDate, groupDigits, randomReceiptCode, randomQrCode } from '../lib/format.js'
 import { PH } from '../lib/placeholders.js'
 import { labelOf, LABEL_GROUPS, DEFAULT_LABELS, ENGLISH_LABELS } from '../lib/labels.js'
 
@@ -426,10 +426,10 @@ export default function SettingsPage({
                         <button
                           type="button"
                           className="btn btn-secondary"
-                          onClick={() => patch({ qrCodeData: `https://wa.me/62${Math.floor(Math.random() * 9000000000 + 1000000000)}` })}
-                          title="Isi dengan nomor WhatsApp acak sebagai contoh"
+                          onClick={() => patch({ qrCodeData: randomQrCode() })}
+                          title="Buat kode QR acak"
                         >
-                          <FontAwesomeIcon icon={faDice} aria-hidden="true" /> Contoh
+                          <FontAwesomeIcon icon={faDice} aria-hidden="true" /> Buat
                         </button>
                       </div>
                     )}
