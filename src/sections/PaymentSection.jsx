@@ -198,7 +198,7 @@ export default function PaymentSection({ bill, setBill, settings, setSettings, t
           )}
         </Field>
 
-        <Field {...L('change')} label="Uang diterima" htmlFor="bill-paid" hint="Isi nominal yang diserahkan pelanggan untuk menghitung kembalian.">
+        <Field label="Uang dibayar" htmlFor="bill-paid" hint="Isi nominal yang diserahkan pelanggan untuk menghitung kembalian.">
           {({ id }) => (
             <MoneyInput id={id} value={bill.payment} onChange={(v) => set({ payment: v })} />
           )}

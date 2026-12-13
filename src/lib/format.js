@@ -312,10 +312,12 @@ const randomCodeBlock = (len = 4) => {
   const pick = () => RANDOM_ALPHABET[Math.floor(Math.random() * RANDOM_ALPHABET.length)]
   return Array.from({ length: len }, pick).join('')
 }
+const randomDigits = (len) =>
+  Array.from({ length: len }, () => Math.floor(Math.random() * 10)).join('')
 
 export const generateReceiptNumber = (prefix = 'INV') => {
   const code = String(prefix || 'INV').trim().toUpperCase() || 'INV'
-  return `${code}/${randomCodeBlock(4)}-${randomCodeBlock(4)}`
+  return `${code}/${randomDigits(6)}/${randomDigits(2)}`
 }
 
 /**
