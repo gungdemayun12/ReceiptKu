@@ -61,8 +61,12 @@ export function buildReceipt({ header, items, bill, settings, totals, logoImage 
   }
 
   if (s(header.storeName)) {
-    nodes.push({ type: 'center', text: s(header.storeName), size: 1.35, bold: true, spacing: 0.5 })
+    nodes.push({ type: 'center', text: s(header.storeName), size: 1.35, bold: true, spacing: 0.5, printSize: 1 })
   }
+
+  s(header.storeSubheading).split('\n').map(s).filter(Boolean).forEach((line) => {
+    nodes.push({ type: 'center', text: line, size: 0.92 })
+  })
 
   const addressLines = s(header.storeAddress).split('\n').map(s).filter(Boolean)
   const extraLines = s(header.headerExtra).split('\n').map(s).filter(Boolean)
@@ -216,10 +220,21 @@ export function buildReceipt({ header, items, bill, settings, totals, logoImage 
       level: settings.qrCodeLevel || 'M',
       border: Boolean(settings.qrCodeBorder),
     })
+    if (s(settings.qrCodeBottomText)) {
+      s(settings.qrCodeBottomText).split('\n').map(s).filter(Boolean).forEach((line) => {
+        nodes.push({ type: 'center', text: line, size: 0.88 })
+      })
+    }
   }
 
   if (settings.showBarcode && s(settings.barcodeText || header.receiptNumber)) {
+    if (s(settings.barcodeTopText)) nodes.push({ type: 'center', text: s(settings.barcodeTopText), size: 0.88, bold: true })
     nodes.push({ type: 'barcode', value: s(settings.barcodeText || header.receiptNumber) })
+    if (s(settings.barcodeBottomText)) {
+      s(settings.barcodeBottomText).split('\n').map(s).filter(Boolean).forEach((line) => {
+        nodes.push({ type: 'center', text: line, size: 0.88 })
+      })
+    }
   }
 
   if (s(header.ticketNumber)) {

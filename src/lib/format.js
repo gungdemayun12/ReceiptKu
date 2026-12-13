@@ -365,6 +365,7 @@ export const DINE_IN_TYPES = ['Dine In', 'Take Away', 'Delivery', 'Drive Thru', 
 
 export const PAYMENT_METHODS = [
   'Tunai',
+  'Cash',
   'QRIS',
   'Kartu Debit',
   'Kartu Kredit',

@@ -52,6 +52,26 @@ export default function StoreSection({ header, setHeader, settings, setSettings,
         </Field>
 
         <Field
+          label="Teks di bawah nama toko"
+          htmlFor="store-subheading"
+          optional
+          className="span-2"
+          hint="Bebas isi apa saja (misal: slogan, cabang, atau keterangan). Tercetak di bawah nama toko tanpa label."
+        >
+          {({ id }) => (
+            <TextInput
+              id={id}
+              multiline
+              rows={2}
+              value={header.storeSubheading || ''}
+              onChange={(v) => set({ storeSubheading: v })}
+              placeholder="Contoh: Cabang Kuta / Spesialis Masakan Bali"
+              maxLength={160}
+            />
+          )}
+        </Field>
+
+        <Field
           label="Alamat toko"
           htmlFor="store-address"
           optional

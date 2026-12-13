@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS = {
   // QR
   showQRCode: false,
   qrCodeText: '',
+  qrCodeBottomText: '',
   qrCodeMode: 'text',
   qrCodeData: '',
   qrCodeSize: 132,
@@ -58,6 +59,8 @@ export const DEFAULT_SETTINGS = {
   // Barcode
   showBarcode: false,
   barcodeText: '',
+  barcodeTopText: '',
+  barcodeBottomText: '',
 
   /* Renamed receipt labels. Empty by default: every label prints its Indonesian
      default until the user clicks it and types something else. See lib/labels.js. */
@@ -74,6 +77,7 @@ export const DEFAULT_SETTINGS = {
  */
 export const createHeader = () => ({
   storeName: '',
+  storeSubheading: '',
   storeAddress: '',
   storePhone: '',
   storePhone2: '',

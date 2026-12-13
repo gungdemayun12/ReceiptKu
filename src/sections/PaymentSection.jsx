@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faWallet, faCircleInfo } from '@fortawesome/free-solid-svg-icons'
 import { Field, MoneyInput, Select, Section, Check, Alert } from '../components/ui.jsx'
-import { rupiah, terbilang } from '../lib/format.js'
+import { rupiah, terbilang, PAYMENT_METHODS } from '../lib/format.js'
 import { PH } from '../lib/placeholders.js'
 import { labelProps } from '../lib/labels.js'
 
@@ -191,7 +191,7 @@ export default function PaymentSection({ bill, setBill, settings, setSettings, t
         <Field {...L('payment')} label="Metode pembayaran" htmlFor="bill-method">
           {({ id }) => (
             <Select id={id} value={bill.paymentMethod} onChange={(v) => set({ paymentMethod: v })}>
-              {['Tunai', 'QRIS', 'Kartu Debit', 'Kartu Kredit', 'Transfer Bank', 'E-Wallet', 'Bayar di Tempat'].map((m) => (
+              {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
             </Select>

@@ -446,6 +446,19 @@ export default function SettingsPage({
                       />
                     )}
                   </Field>
+                  <Field label="Teks di bawah QR" htmlFor="set-qr-bottom-text" optional className="span-2" hint="Bebas isi keterangan atau nomor tiket di bawah QR.">
+                    {({ id }) => (
+                      <TextInput
+                        id={id}
+                        multiline
+                        rows={2}
+                        value={settings.qrCodeBottomText || ''}
+                        onChange={(v) => patch({ qrCodeBottomText: v })}
+                        placeholder="Contoh: No. Tiket / Berlaku hari ini"
+                        maxLength={120}
+                      />
+                    )}
+                  </Field>
                   <Field label="Ukuran QR" htmlFor="set-qr-size">
                     {({ id }) => (
                       <Select id={id} value={settings.qrCodeSize} onChange={(v) => patch({ qrCodeSize: Number(v) })}>
@@ -484,8 +497,8 @@ export default function SettingsPage({
           <Section step={null} title="Barcode nomor struk" note="Berguna bila kasir perlu memindai ulang struk.">
             <Check checked={settings.showBarcode} onChange={(v) => patch({ showBarcode: v })}>Tampilkan barcode</Check>
             {settings.showBarcode && (
-              <div style={{ marginTop: '12px' }}>
-                <Field label="Isi barcode" htmlFor="set-barcode" hint="Kosongkan untuk memakai nomor struk.">
+              <div className="fgrid" style={{ marginTop: '12px' }}>
+                <Field label="Isi barcode" htmlFor="set-barcode" className="span-2" hint="Kosongkan untuk memakai nomor struk.">
                   {({ id }) => (
                     <div className="inp-row">
                       <TextInput
@@ -504,6 +517,31 @@ export default function SettingsPage({
                         <FontAwesomeIcon icon={faDice} aria-hidden="true" /> Acak
                       </button>
                     </div>
+                  )}
+                </Field>
+                <Field label="Teks di atas barcode" htmlFor="set-barcode-top" optional>
+                  {({ id }) => (
+                    <TextInput
+                      id={id}
+                      value={settings.barcodeTopText || ''}
+                      onChange={(v) => patch({ barcodeTopText: v })}
+                      onClear={() => patch({ barcodeTopText: '' })}
+                      placeholder="Contoh: Kode Transaksi"
+                      maxLength={40}
+                    />
+                  )}
+                </Field>
+                <Field label="Teks di bawah barcode" htmlFor="set-barcode-bottom" optional hint="Bebas isi keterangan tambahan di bawah barcode.">
+                  {({ id }) => (
+                    <TextInput
+                      id={id}
+                      multiline
+                      rows={2}
+                      value={settings.barcodeBottomText || ''}
+                      onChange={(v) => patch({ barcodeBottomText: v })}
+                      placeholder="Contoh: Simpan struk ini sebagai bukti"
+                      maxLength={120}
+                    />
                   )}
                 </Field>
               </div>

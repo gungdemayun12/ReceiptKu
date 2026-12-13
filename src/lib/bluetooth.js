@@ -299,10 +299,11 @@ export async function buildEscPos(nodes, options = {}) {
     else w.bytes(CMD.sizeNormal)
   }
 
-  const pushText = (text, { align = 'left', bold = false, size = 1 } = {}) => {
+  const pushText = (text, { align = 'left', bold = false, size = 1, lockSize = false } = {}) => {
     w.bytes(align === 'center' ? CMD.alignCenter : align === 'right' ? CMD.alignRight : CMD.alignLeft)
     if (bold) w.bytes(CMD.boldOn)
-    setSize(size)
+    if (lockSize) w.bytes(CMD.sizeNormal)
+    else setSize(size)
     // Double-width characters eat two columns, so wrap narrower. Double-height
     // only keeps the same character count and needs no adjustment.
     const wide = size >= 1.7 ? 3 : size >= 1.3 ? 2 : 1
@@ -345,7 +346,8 @@ export async function buildEscPos(nodes, options = {}) {
         pushText(node.text, {
           align: node.align === 'left' || node.align === 'right' ? node.align : 'center',
           bold: node.bold,
-          size: Number(node.size) || 1,
+          size: Number(node.printSize ?? node.size) || 1,
+          lockSize: node.printSize != null,
         })
         break
 
