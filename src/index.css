@@ -1,83 +1,220 @@
-* {
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 :root {
-  --primary: #6C5CE7;
-  --primary-dark: #5A4BD1;
-  --secondary: #00CEC9;
-  --accent: #FD79A8;
-  --bg: #0a0a1a;
-  --bg-card: #12122a;
-  --bg-card2: #1a1a3e;
-  --text: #e8e8f0;
-  --text-muted: #8888aa;
-  --border: #2a2a5a;
-  --success: #00b894;
-  --warning: #fdcb6e;
-  --danger: #e17055;
-  --shadow: 0 8px 32px rgba(108, 92, 231, 0.15);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --radius-xs: 6px;
+  /* Paper + ink */
+  --paper: #f6f1e6;
+  --surface: #fffdf9;
+  --surface-2: #fbf7ee;
+  --surface-sunk: #efe8d9;
+  --ink: #221c17;
+  --ink-2: #5c5348;
+  --ink-3: #8a7f70;
+  --rule: #e3dac9;
+  --rule-strong: #cfc3ad;
+
+  /* The one accent: the shop stamp */
+  --stamp: #a8322a;
+  --stamp-hover: #8d2822;
+  --stamp-soft: #f6e4e1;
+  --on-stamp: #ffffff;
+
+  /* Real states only */
+  --ok: #2f6b3f;
+  --ok-soft: #e4efe6;
+  --warn: #8a5a12;
+  --warn-soft: #f7ecd7;
+  --danger: #a8322a;
+  --danger-soft: #f6e4e1;
+
+  /* Receipt paper is always its own thing */
+  --receipt-paper: #ffffff;
+  --receipt-ink: #14110d;
+
+  /* Radii: small and deliberate, not pills everywhere. R-11 */
+  --r-xs: 3px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+
+  /* One shadow: the receipt lifts off the desk. R-12 */
+  --shadow-paper: 0 1px 2px rgba(34, 28, 23, 0.08), 0 12px 28px -12px rgba(34, 28, 23, 0.28);
+  --shadow-pop: 0 10px 32px -8px rgba(34, 28, 23, 0.3);
+
+  --font-ui: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Courier Prime', 'Courier New', monospace;
+
+  --bar-h: 60px;
+  --shell-max: 1360px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #16130f;
+  --surface: #221d18;
+  --surface-2: #1c1814;
+  --surface-sunk: #100e0b;
+  --ink: #f3ece1;
+  --ink-2: #bdb1a0;
+  --ink-3: #8a7f70;
+  --rule: #342c24;
+  --rule-strong: #463b30;
+
+  --stamp: #e0736a;
+  --stamp-hover: #ea8b83;
+  --stamp-soft: #3a201d;
+  --on-stamp: #1a1512;
+
+  --ok: #6fbf85;
+  --ok-soft: #1d2c22;
+  --warn: #e0b062;
+  --warn-soft: #2f2718;
+  --danger: #e0736a;
+  --danger-soft: #3a201d;
+
+  color-scheme: dark;
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100dvh;
   overflow-x: hidden;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(circle at 20% 50%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(0, 206, 201, 0.06) 0%, transparent 50%),
-    radial-gradient(circle at 50% 80%, rgba(253, 121, 168, 0.05) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: -1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
+/* Money and any column of figures line up. DESIGN.md non-negotiable. */
+.tnum,
+input[type='number'],
+input[inputmode='numeric'],
+input[inputmode='decimal'] {
+  font-variant-numeric: tabular-nums;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+p {
+  margin: 0;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
+/* R-39: one base rule for affordance, native elements only. */
+button,
+select,
+summary,
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+input[type='file'],
+a[href] {
+  cursor: pointer;
 }
 
-input, textarea, select, button {
-  font-family: inherit;
+button:disabled,
+select:disabled,
+input:disabled,
+button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* R-32: never remove focus without replacing it. */
+:focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
 }
 
 ::selection {
-  background: var(--primary);
-  color: white;
+  background: var(--stamp);
+  color: var(--on-stamp);
+}
+
+/* Scrollbars stay quiet */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--rule-strong);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* R-19 / MOTION 1: the only motion in the app, and it can be turned off. */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Screen-reader only, for icon-button names and section labels */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 500;
+  padding: 10px 16px;
+  background: var(--stamp);
+  color: var(--on-stamp);
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
 }

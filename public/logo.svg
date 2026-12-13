@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C03029"/>
+      <stop offset="100%" stop-color="#6E1611"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0EBDF"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-6%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="18" flood-color="#1A0806" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- Receipt paper — 5 teeth at bottom -->
+  <g filter="url(#shadow)">
+    <path d="
+      M232 148
+      L792 148
+      L792 760
+      L736 700
+      L680 760
+      L624 700
+      L568 760
+      L512 700
+      L456 760
+      L400 700
+      L344 760
+      L288 700
+      L232 760
+      Z"
+      fill="url(#paper)"/>
+  </g>
+
+  <!-- ── Header pill: store name bar ── -->
+  <rect x="296" y="204" width="432" height="72" rx="20" fill="#2E1F1C"/>
+
+  <!-- ── Info row: 3 small chips ── -->
+  <rect x="296" y="312" width="120" height="28" rx="10" fill="#C8BFB2"/>
+  <rect x="440" y="312" width="120" height="28" rx="10" fill="#C8BFB2"/>
+  <rect x="584" y="312" width="144" height="28" rx="10" fill="#C8BFB2"/>
+
+  <!-- ── Divider ── -->
+  <rect x="296" y="372" width="432" height="6" rx="3" fill="#DDD5C5"/>
+
+  <!-- ── Item row 1 ── -->
+  <rect x="296" y="400" width="264" height="44" rx="14" fill="#8A7A6A"/>
+  <rect x="596" y="400" width="132" height="44" rx="14" fill="#8A7A6A"/>
+
+  <!-- ── Item row 2 ── -->
+  <rect x="296" y="468" width="216" height="44" rx="14" fill="#8A7A6A"/>
+  <rect x="596" y="468" width="132" height="44" rx="14" fill="#8A7A6A"/>
+
+  <!-- ── Bold divider before total ── -->
+  <rect x="296" y="544" width="432" height="8" rx="4" fill="#2E1F1C"/>
+
+  <!-- ── Total row: label dark + value RED ── -->
+  <rect x="296" y="572" width="208" height="52" rx="16" fill="#2E1F1C"/>
+  <rect x="524" y="572" width="204" height="52" rx="16" fill="#C03029"/>
+
+</svg>

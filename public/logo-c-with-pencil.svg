@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C03029"/>
+      <stop offset="100%" stop-color="#6E1611"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0EBDF"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-6%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="18" flood-color="#1A0806" flood-opacity="0.4"/>
+    </filter>
+    <filter id="pencil-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1A0806" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+
+  <!-- Receipt paper — 6 teeth -->
+  <g filter="url(#shadow)">
+    <path d="
+      M232 148
+      L792 148
+      L792 760
+      L745 700 L698 760
+      L651 700 L604 760
+      L557 700 L510 760
+      L463 700 L416 760
+      L369 700 L322 760
+      L275 700 L232 740
+      Z"
+      fill="url(#paper)"/>
+  </g>
+
+  <!-- ── Header pill ── -->
+  <rect x="296" y="204" width="432" height="72" rx="20" fill="#2E1F1C"/>
+
+  <!-- ── Info row ── -->
+  <rect x="296" y="312" width="120" height="28" rx="10" fill="#C8BFB2"/>
+  <rect x="440" y="312" width="120" height="28" rx="10" fill="#C8BFB2"/>
+  <rect x="584" y="312" width="144" height="28" rx="10" fill="#C8BFB2"/>
+
+  <!-- ── Divider ── -->
+  <rect x="296" y="372" width="432" height="6" rx="3" fill="#DDD5C5"/>
+
+  <!-- ── Item row 1 ── -->
+  <rect x="296" y="400" width="264" height="44" rx="14" fill="#8A7A6A"/>
+  <rect x="596" y="400" width="132" height="44" rx="14" fill="#8A7A6A"/>
+
+  <!-- ── Item row 2 ── -->
+  <rect x="296" y="468" width="216" height="44" rx="14" fill="#8A7A6A"/>
+  <rect x="596" y="468" width="132" height="44" rx="14" fill="#8A7A6A"/>
+
+  <!-- ── Bold divider ── -->
+  <rect x="296" y="544" width="432" height="8" rx="4" fill="#2E1F1C"/>
+
+  <!-- ── Total row ── -->
+  <rect x="296" y="572" width="208" height="52" rx="16" fill="#2E1F1C"/>
+  <rect x="524" y="572" width="204" height="52" rx="16" fill="#C03029"/>
+
+  <!-- ══════════════════════════
+       PENCIL ICON — top-right corner, overlapping paper edge
+       Rotated 45° — classic "edit" pose
+       ══════════════════════════ -->
+  <g filter="url(#pencil-shadow)" transform="translate(680, 148) rotate(45) translate(-40, -80)">
+    <!-- Pencil body -->
+    <rect x="22" y="0" width="36" height="100" rx="5" fill="#F5D76E"/>
+    <!-- Pencil top eraser band -->
+    <rect x="22" y="0" width="36" height="14" rx="4" fill="#E8A0A0"/>
+    <!-- Pencil ferrule (metal band) -->
+    <rect x="22" y="86" width="36" height="10" rx="0" fill="#C8A060"/>
+    <!-- Pencil tip triangle -->
+    <path d="M22 96 L58 96 L40 128 Z" fill="#F0EBDF"/>
+    <!-- Pencil tip lead -->
+    <path d="M34 110 L46 110 L40 128 Z" fill="#2E1F1C"/>
+    <!-- Pencil body line detail -->
+    <rect x="30" y="20" width="4" height="60" rx="2" fill="rgba(0,0,0,0.08)"/>
+  </g>
+
+</svg>

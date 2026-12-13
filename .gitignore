@@ -9,6 +9,8 @@ lerna-debug.log*
 
 node_modules
 dist
+.tmp-anti-slop-source/
+_transform.py
 dist-ssr
 *.local
 
