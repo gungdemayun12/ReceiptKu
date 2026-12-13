@@ -760,6 +760,10 @@ export default function App() {
             </div>
           </div>
         )}
+
+        <footer className="app-footer">
+          Powered by <strong>AGM Digital</strong>
+        </footer>
       </main>
 
       {/* ---------------- Phone bottom bar ---------------- */}
