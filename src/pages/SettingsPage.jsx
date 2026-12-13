@@ -434,15 +434,15 @@ export default function SettingsPage({
                       </div>
                     )}
                   </Field>
-                  <Field label="Teks di atas QR" htmlFor="set-qr-text" optional>
+                  <Field label="Teks di atas QR" htmlFor="set-qr-text" optional className="span-2" hint="Bebas isi sepanjang apa pun di atas QR.">
                     {({ id }) => (
                       <TextInput
                         id={id}
+                        multiline
+                        rows={2}
                         value={settings.qrCodeText}
                         onChange={(v) => patch({ qrCodeText: v })}
-                        onClear={() => patch({ qrCodeText: '' })}
                         placeholder={PH.qrText}
-                        maxLength={40}
                       />
                     )}
                   </Field>
@@ -455,7 +455,6 @@ export default function SettingsPage({
                         value={settings.qrCodeBottomText || ''}
                         onChange={(v) => patch({ qrCodeBottomText: v })}
                         placeholder="Contoh: No. Tiket / Berlaku hari ini"
-                        maxLength={120}
                       />
                     )}
                   </Field>

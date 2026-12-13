@@ -60,8 +60,22 @@ export function buildReceipt({ header, items, bill, settings, totals, logoImage 
     }
   }
 
+  const STORE_NAME_SCALE = {
+    normal: { preview: 1.05, print: 1.0 },
+    medium: { preview: 1.22, print: 1.15 },
+    large: { preview: 1.35, print: 1.35 },
+  }
+  const nameScale = STORE_NAME_SCALE[settings.storeNameSize] || STORE_NAME_SCALE.normal
+
   if (s(header.storeName)) {
-    nodes.push({ type: 'center', text: s(header.storeName), size: 1.35, bold: true, spacing: 0.5, printSize: 1 })
+    nodes.push({
+      type: 'center',
+      text: s(header.storeName),
+      size: nameScale.preview,
+      bold: true,
+      spacing: 0.5,
+      printSize: nameScale.print,
+    })
   }
 
   s(header.storeSubheading).split('\n').map(s).filter(Boolean).forEach((line) => {
@@ -210,7 +224,11 @@ export function buildReceipt({ header, items, bill, settings, totals, logoImage 
 
   /* ---- QR, barcode, ticket ---- */
   if (settings.showQRCode && s(settings.qrCodeData)) {
-    if (s(settings.qrCodeText)) nodes.push({ type: 'center', text: s(settings.qrCodeText), size: 0.88, bold: true })
+    if (s(settings.qrCodeText)) {
+      s(settings.qrCodeText).split('\n').map(s).filter(Boolean).forEach((line) => {
+        nodes.push({ type: 'center', text: line, size: 0.88, bold: true })
+      })
+    }
     nodes.push({
       type: 'qr',
       value: s(settings.qrCodeData),

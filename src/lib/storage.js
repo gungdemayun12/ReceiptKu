@@ -14,6 +14,7 @@ export const HISTORY_LIMIT = 100
 export const DEFAULT_SETTINGS = {
   // Paper & print
   paperSize: 58,
+  storeNameSize: 'normal',
   fontSize: 12,
   fontFamily: "'Courier Prime', 'Courier New', monospace",
   fontWeight: '400',

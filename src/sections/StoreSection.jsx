@@ -37,17 +37,36 @@ export default function StoreSection({ header, setHeader, settings, setSettings,
       note="Bagian ini tercetak di paling atas struk. Cukup diisi sekali, tersimpan otomatis untuk transaksi berikutnya."
     >
       <div className="fgrid">
-        <Field label="Nama toko" htmlFor="store-name" required className="span-2" error={errors.storeName}>
+        <Field
+          label="Nama toko"
+          htmlFor="store-name"
+          required
+          className="span-2"
+          error={errors.storeName}
+          hint="Pilih ukuran nama toko di samping kanan: Normal, Sedang (tinggi 2x), atau Besar (2x2)."
+        >
           {({ id, invalid }) => (
-            <TextInput
-              id={id}
-              invalid={invalid}
-              value={header.storeName}
-              onChange={(v) => set({ storeName: v })}
-              placeholder={PH.storeName}
-              maxLength={60}
-              autoComplete="organization"
-            />
+            <div className="inp-row">
+              <TextInput
+                id={id}
+                invalid={invalid}
+                value={header.storeName}
+                onChange={(v) => set({ storeName: v })}
+                placeholder={PH.storeName}
+                maxLength={60}
+                autoComplete="organization"
+              />
+              <Select
+                value={settings.storeNameSize || 'normal'}
+                onChange={(v) => setSettings({ ...settings, storeNameSize: v })}
+                aria-label="Ukuran nama toko"
+                style={{ width: '108px' }}
+              >
+                <option value="normal">Normal</option>
+                <option value="medium">Sedang</option>
+                <option value="large">Besar</option>
+              </Select>
+            </div>
           )}
         </Field>
 

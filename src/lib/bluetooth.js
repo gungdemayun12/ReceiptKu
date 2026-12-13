@@ -291,8 +291,8 @@ export async function buildEscPos(nodes, options = {}) {
    * Maps a receipt font scale onto printer size commands.
    * Now accounts for the user's fontSize setting via baseMultiplier.
    */
-  const setSize = (multiplier) => {
-    const effective = multiplier * baseMultiplier
+  const setSize = (multiplier, ignoreBase = false) => {
+    const effective = ignoreBase ? multiplier : multiplier * baseMultiplier
     if (effective >= 1.7) w.bytes(CMD.sizeTriple)
     else if (effective >= 1.3) w.bytes(CMD.sizeDouble)
     else if (effective > 1.08) w.bytes(CMD.sizeDoubleH)
@@ -302,8 +302,7 @@ export async function buildEscPos(nodes, options = {}) {
   const pushText = (text, { align = 'left', bold = false, size = 1, lockSize = false } = {}) => {
     w.bytes(align === 'center' ? CMD.alignCenter : align === 'right' ? CMD.alignRight : CMD.alignLeft)
     if (bold) w.bytes(CMD.boldOn)
-    if (lockSize) w.bytes(CMD.sizeNormal)
-    else setSize(size)
+    setSize(size, lockSize)
     // Double-width characters eat two columns, so wrap narrower. Double-height
     // only keeps the same character count and needs no adjustment.
     const wide = size >= 1.7 ? 3 : size >= 1.3 ? 2 : 1
